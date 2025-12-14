@@ -1,0 +1,89 @@
+<script>
+  const ADMIN_PASSWORD = "1234"; // DEĞİŞTİR
+
+  // 🔔 TELEGRAM AYARLARI
+  const TELEGRAM_ENDPOINT = "https://yilbasi.kammusmuhammed.workers.dev/";
+
+  const guestBox = document.getElementById('guestBox');
+  const adminLogin = document.getElementById('adminLogin');
+  const adminPanel = document.getElementById('adminPanel');
+  const tree = document.getElementById('tree');
+  const counter = document.getElementById('counter');
+
+  // Kar üret
+  for (let i = 0; i < 50; i++) {
+    const s = document.createElement('div');
+    s.className = 'snow';
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.animationDuration = 5 + Math.random() * 5 + 's';
+    s.style.opacity = Math.random();
+    document.body.appendChild(s);
+  }
+
+  // #admin gizli giriş
+  if (location.hash === '#admin') {
+    guestBox.style.display = 'none';
+    adminLogin.style.display = 'block';
+  }
+
+  function loginAdmin() {
+    const pass = document.getElementById('adminPass').value;
+    if (pass !== ADMIN_PASSWORD) {
+      alert('Şifre yanlış');
+      return;
+    }
+    adminLogin.style.display = 'none';
+    adminPanel.style.display = 'block';
+    loadMessages();
+  }
+
+  function rand(min, max) {
+    return Math.random() * (max - min) + min;
+  }
+
+  // 🔥 BURASI GÜNCELLENDİ (Telegram + eski sistem)
+  async function addMessage() {
+    const name = document.getElementById('name').value;
+    const message = document.getElementById('message').value;
+
+    if (!name || !message) {
+      alert('Ad ve mesaj gir');
+      return;
+    }
+
+    // 🔹 ESKİ: localStorage (dokunmadım)
+    const messages = JSON.parse(localStorage.getItem('messages') || '[]');
+    messages.push({ name, message });
+    localStorage.setItem('messages', JSON.stringify(messages));
+
+    // 🔹 YENİ: Telegram’a gönder
+    try {
+      await fetch(TELEGRAM_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, message })
+      });
+    } catch (e) {
+      console.log("Telegram gönderilemedi", e);
+    }
+
+    document.getElementById('name').value = '';
+    document.getElementById('message').value = '';
+    alert('Mesaj gönderildi 🎄');
+  }
+
+  function loadMessages() {
+    const messages = JSON.parse(localStorage.getItem('messages') || '[]');
+    counter.innerText = 'Toplam mesaj: ' + messages.length;
+
+    messages.forEach(m => {
+      const ornament = document.createElement('div');
+      ornament.className = 'ornament';
+      ornament.style.background = `hsl(${Math.random()*360},80%,60%)`;
+      ornament.style.left = rand(30, 170) + 'px';
+      ornament.style.top = rand(30, 230) + 'px';
+      ornament.onclick = () => alert(m.name + ' diyor ki:\n' + m.message);
+      tree.appendChild(ornament);
+    });
+  }
+</script>
